@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bachelor Point S5</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Monetag SDK -->
+  <script src='//libtl.com/sdk.js' data-zone='10793662' data-sdk='show_10793662'></script>
+
+  <style>
+    body {background:#0f172a;color:white;font-family:sans-serif;text-align:center;}
+    .grid {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px;}
+    .card {background:#1e293b;padding:10px;border-radius:10px;}
+    button {background:#22c55e;color:white;border:none;padding:8px;border-radius:5px;}
+  </style>
+</head>
+
+<body>
+
+<h2>🎬 Bachelor Point S5</h2>
+
+<div id="mainPage">
+  <div class="grid">
+    <div class="card">
+      <p>Episode 80</p>
+      <button onclick="watchEpisode(80)">ভিডিও নিন</button>
+    </div>
+
+    <div class="card">
+      <p>Episode 79</p>
+      <button onclick="watchEpisode(79)">ভিডিও নিন</button>
+    </div>
+  </div>
+</div>
+
+<div id="adPage" style="display:none;">
+  <h3>Ad চলছে...</h3>
+  <p id="timer">5</p>
+  <button id="continueBtn" style="display:none;" onclick="sendToBot()">Continue</button>
+</div>
+
+<script>
+let selectedEpisode = null;
+
+function watchEpisode(ep) {
+  selectedEpisode = ep;
+
+  // Monetag Ad
+  if (typeof show_10793662 === "function") {
+    show_10793662();
+  }
+
+  document.getElementById("mainPage").style.display = "none";
+  document.getElementById("adPage").style.display = "block";
+
+  let time = 5;
+  let timer = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    if (time <= 0) {
+      clearInterval(timer);
+      document.getElementById("continueBtn").style.display = "block";
+    }
+  }, 1000);
+}
+
+function sendToBot() {
+
+  // 2nd Ad (optional)
+  if (typeof show_10793662 === "function") {
+    show_10793662();
+  }
+
+  fetch("https://YOUR_BACKEND_URL/send", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      episode: selectedEpisode,
+      user_id: Telegram.WebApp.initDataUnsafe.user.id
+    })
+  });
+
+  alert("✔ ভিডিও ইনবক্সে পাঠানো হয়েছে");
+}
+</script>
+
+</body>
+</html>
